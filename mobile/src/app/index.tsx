@@ -1,98 +1,95 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useState } from "react";
+import { AppState, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { liturgicalDay, type Colour } from "@/liturgy/calendar";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+const SWATCHES: Record<Colour, string> = {
+  green: "#2E7D32",
+  violet: "#6A3FA0",
+  white: "#FFFFFF",
+  red: "#C62828",
+  rose: "#E58FA8",
+};
+
+// The phone's own date, not the UTC date.
+function localDate(now: Date): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
-export default function HomeScreen() {
+export default function TodayScreen() {
+  const dark = useColorScheme() === "dark";
+  const [now, setNow] = useState(() => new Date());
+  
+  // Refresh the date when the app comes back to the foreground.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") setNow(new Date());
+    });
+    return () => subscription.remove();
+  }, []);
+  
+  const today = liturgicalDay(localDate(now));
+  const text = { color: dark ? "#F1F3F4" : "#202124" };
+  const muted = { color: dark ? "#9AA0A6" : "#5F6368" };
+  
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <SafeAreaView style={[styles.screen, { backgroundColor: dark ? "#121212" : "#F6F8FA" }]}>
+      <Text style={[styles.date, muted]}>
+        {now.toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })}
+      </Text>
+      
+      <View style={[styles.card, { backgroundColor: dark ? "#1E1F21" : "#FFFFFF" }]}>
+        <View style={[styles.swatch, { backgroundColor: SWATCHES[today.colour] }]} />
+        <Text style={[styles.season, text]}>
+          {today.season === "Ordinary Time" ? today.season : `${today.season} Season`}
+        </Text>
+        {today.week !== null && <Text style={[styles.detail, muted]}>Week {today.week}</Text>}
+        {today.celebration && <Text style={[styles.celebration, text]}>{today.celebration}</Text>}
+        <Text style={[styles.detail, muted]}>Liturgical colour: {today.colour}</Text>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    padding: 20,
+    gap: 16,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  date: {
+    fontSize: 16,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  card: {
+    borderRadius: 24,
+    padding: 24,
+    gap: 8,
+    elevation: 2,
   },
-  title: {
-    textAlign: 'center',
+  swatch: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#BDC1C6",
   },
-  code: {
-    textTransform: 'uppercase',
+  season: {
+    fontSize: 28,
+    fontWeight: "700",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  celebration: {
+    fontSize: 20,
+    fontWeight: "600",
+  },
+  detail: {
+    fontSize: 16,
   },
 });
