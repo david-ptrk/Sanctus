@@ -6,3 +6,14 @@ export const descriptions = sqliteTable("descriptions", {
     body: text("body").notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
 });
+
+export const sessions = sqliteTable("sessions", {
+    tokenHash: text("token_hash").primaryKey(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});
+
+export const loginAttempts = sqliteTable("login_attempts", {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    resetAt: integer("reset_at", { mode: "timestamp" }).notNull(),
+});
