@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { AppState, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { liturgicalDay, type Colour } from "@/liturgy/calendar";
+import { type Colour } from "@/liturgy/calendar";
+import { liturgicalDay } from "@/liturgy/day";
 
 const SWATCHES: Record<Colour, string> = {
   green: "#2E7D32",
@@ -53,6 +54,7 @@ export default function TodayScreen() {
         </Text>
         {today.week !== null && <Text style={[styles.detail, muted]}>Week {today.week}</Text>}
         {today.celebration && <Text style={[styles.celebration, text]}>{today.celebration}</Text>}
+        {today.rank && <Text style={[styles.detail, muted]}>Rank: {today.rank}</Text>}
         <Text style={[styles.detail, muted]}>Liturgical colour: {today.colour}</Text>
       </View>
     </SafeAreaView>
