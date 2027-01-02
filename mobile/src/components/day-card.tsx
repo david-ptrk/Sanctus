@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { SWATCHES, usePalette } from "@/constants/palette";
 import { liturgicalDay } from "@/liturgy/day";
+import { useDescription } from "@/lib/descriptions";
 
 // The phone's own date, not the UTC date.
 export function localDate(value: Date): string {
@@ -13,6 +14,7 @@ export function localDate(value: Date): string {
 export function DayCard({ date }: { date: Date }) {
     const palette = usePalette();
     const day = liturgicalDay(localDate(date));
+    const description = useDescription(day.celebration);
     const text = { color: palette.text };
     const muted = { color: palette.muted };
     
@@ -35,6 +37,7 @@ export function DayCard({ date }: { date: Date }) {
                 {day.celebration && <Text style={[styles.celebration, text]}>{day.celebration}</Text>}
                 {day.rank && <Text style={[styles.detail, muted]}>Rank: {day.rank}</Text>}
                 <Text style={[styles.detail, muted]}>Liturgical colour: {day.colour}</Text>
+                {description && <Text style={[styles.detail, text]}>{description}</Text>}
             </View>
         </View>
     );
